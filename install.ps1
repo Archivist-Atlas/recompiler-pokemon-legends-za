@@ -343,7 +343,12 @@ foreach ($sdir in $shortcutDirs) {
     New-Item -ItemType Directory -Force -Path $sdir | Out-Null
     $linkPath = Join-Path $sdir "$safeShortcutName.lnk"
     $link = $wsh.CreateShortcut($linkPath)
-    $link.TargetPath = $runner
+    if ($isLauncherExe -and (Test-Path -LiteralPath $launcherUiDst) -and (Test-Path -LiteralPath $launchConfigPath)) {
+        $link.TargetPath = $launcherUiDst
+        $link.Arguments = "--config `"$launchConfigPath`""
+    } else {
+        $link.TargetPath = $runner
+    }
     $link.WorkingDirectory = $Dir
     $link.Description = "$safeShortcutName - Native PC port (F11 Fullscreen)"
     if (Test-Path -LiteralPath $iconDst) { $link.IconLocation = "$iconDst,0" }
@@ -365,8 +370,8 @@ $startMenuDir = Join-Path ([Environment]::GetFolderPath("Programs")) $safeShortc
 $uninstScript = @"
 Add-Type -AssemblyName System.Windows.Forms
 `$res = [System.Windows.Forms.MessageBox]::Show(
-    "Voulez-vous désinstaller $safeShortcutName ?`n`nLe dossier d'installation et les raccourcis seront supprimés.`nVotre fichier ROM (.nup) et vos sauvegardes ne seront PAS supprimés.",
-    "Désinstaller $safeShortcutName",
+    "Voulez-vous d`$([char]0x00E9)sinstaller $safeShortcutName ?`n`nLe dossier d'installation et les raccourcis seront supprim`$([char]0x00E9)s.`nVotre fichier ROM (.nup) et vos sauvegardes ne seront PAS supprim`$([char]0x00E9)s.",
+    "D`$([char]0x00E9)sinstaller $safeShortcutName",
     [System.Windows.Forms.MessageBoxButtons]::YesNo,
     [System.Windows.Forms.MessageBoxIcon]::Question
 )
